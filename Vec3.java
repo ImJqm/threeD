@@ -15,6 +15,10 @@ public class Vec3 {
     this.z = z;
   }
 
+  public Vec2 get2D() {
+    return new Vec2(this.getX(), this.getY());
+  }
+
   public void setX(double x) {
     this.x = x;
   }
