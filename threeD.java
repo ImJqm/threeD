@@ -12,22 +12,21 @@ public class threeD {
   private static final boolean square = false;
 
   private static final boolean moveZ = false;
-  private static final boolean moveTheta = true;
 
   private static final boolean rotXZ = true;
-  private static final boolean rotYZ = false;
+  private static final boolean rotYZ = true;
   private static final boolean rotXY = false;
 
 
   private static final double zInc = 0.0005;
   private static final double XZInc = -0.02;
-  private static final double YZInc = -0.005;
+  private static final double YZInc = 0.000;
   private static final double XYInc = 0.01;
 
-  private static final double zNaught = 1.5;
-  private static final double XZNaught = 2.0;
-  private static final double YZNaught = 0.0;
-  private static final double XYNaught = 0.0;
+  private static final double zNaught = 2.5;
+  private static final double XZNaught = 0;
+  private static final double YZNaught = -Math.PI/2.0;
+  private static final double XYNaught = Math.PI/2.0;
 
   private static int count = 0;
 
@@ -90,7 +89,7 @@ public class threeD {
     clearScreen();
 
     STLReader reader = new STLReader();
-    reader.readFile(new File("tux.stl"));
+    reader.readFile(new File("cube2.stl"));
     reader.normalize();
     reader.initFaces();
 
