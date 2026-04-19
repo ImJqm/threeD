@@ -32,4 +32,18 @@ public class Vec2 {
     return ("[" + this.x + "," + this.y + "]");
   }
 
+  public boolean equals(Object obj) {
+    if (this == obj) {
+      return true;
+    }
+
+    if (obj == null || this.getClass() != obj.getClass()) {
+      return false;
+    }
+
+    Vec2 vec2 = (Vec2) obj;
+
+    return (x == vec2.getX() && y == vec2.getY());
+  }
+
 }

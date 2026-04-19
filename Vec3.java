@@ -47,4 +47,18 @@ public class Vec3 {
     return ("[" + this.x + "," + this.y + "," + this.z + "]");
   }
 
+  public boolean equals(Object obj) {
+    if (this == obj) {
+      return true;
+    }
+
+    if (obj == null || this.getClass() != obj.getClass()) {
+      return false;
+    }
+
+    Vec3 vec3 = (Vec3) obj;
+
+    return (x == vec3.getX() && y == vec3.getY() && z == vec3.getZ());
+  }
+
 }

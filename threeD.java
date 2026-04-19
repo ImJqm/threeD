@@ -1,21 +1,35 @@
 import java.io.IOException;
+import java.io.File;
+import java.util.Scanner;
 
 public class threeD {
 
-  private static int SCREENX = 50;
-  private static int SCREENY = 50;
+  private static int SCREENX = 0;
+  private static int SCREENY = 0;
 
   private static int[] dimensions = null;
+
+  private static final boolean square = false;
 
   private static final boolean moveZ = false;
   private static final boolean moveTheta = true;
 
   private static final boolean rotXZ = true;
-  private static final boolean rotYZ = true;
-  private static final boolean rotXY = true;
+  private static final boolean rotYZ = false;
+  private static final boolean rotXY = false;
+
+
+  private static final double zInc = 0.0005;
+  private static final double XZInc = -0.02;
+  private static final double YZInc = -0.005;
+  private static final double XYInc = 0.01;
+
+  private static final double zNaught = 1.5;
+  private static final double XZNaught = 2.0;
+  private static final double YZNaught = 0.0;
+  private static final double XYNaught = 0.0;
 
   private static int count = 0;
-
 
   private static final String vertice = "##";
   private static final String line = "--";
@@ -46,16 +60,43 @@ public class threeD {
 
     resetGrid();
 
-    Vec3[] vertices = {
-      new Vec3(2.0,2.0,4.0),
-      new Vec3(-2.0,2.0,4.0),
-      new Vec3(-2.0,-2.0,4.0),
-      new Vec3(2.0,-2.0,4.0),
-      new Vec3(2.0,2.0,0.0),
-      new Vec3(-2.0,2.0,0.0),
-      new Vec3(-2.0,-2.0,0.0),
-      new Vec3(2.0,-2.0,0.0)
-    };
+    //Vec3[] vertices = {
+    //  new Vec3(2.0,2.0,4.0),
+    //  new Vec3(-2.0,2.0,4.0),
+    //  new Vec3(-2.0,-2.0,4.0),
+    //  new Vec3(2.0,-2.0,4.0),
+    //  new Vec3(2.0,2.0,0.0),
+    //  new Vec3(-2.0,2.0,0.0),
+    //  new Vec3(-2.0,-2.0,0.0),
+    //  new Vec3(2.0,-2.0,0.0)
+    //};
+
+
+    //Vec3[][] faces = {
+    //  {vertices[0],vertices[1],vertices[2],vertices[3]},
+    //  {vertices[4],vertices[5],vertices[6],vertices[7]},
+    //  {vertices[0],vertices[4]},
+    //  {vertices[1],vertices[5]},
+    //  {vertices[2],vertices[6]},
+    //  {vertices[3],vertices[7]},
+    //};
+
+    double dz = zNaught;
+    double dXZ = XZNaught;
+    double dYZ = YZNaught;
+    double dXY = XYNaught;
+
+    resetGrid();
+    clearScreen();
+
+    STLReader reader = new STLReader();
+    reader.readFile(new File("tux.stl"));
+    reader.normalize();
+    reader.initFaces();
+
+    Vec3[] vertices = reader.getVertices();
+
+    Vec3[][] faces = reader.getFaces();
 
     double sumX = 0.0;
     double sumY = 0.0;
@@ -67,28 +108,24 @@ public class threeD {
     }
     center = new Vec3(sumX/((double)vertices.length),sumY/((double)vertices.length), sumZ/((double)vertices.length));
 
-    Vec3[][] faces = {
-      {vertices[0],vertices[1],vertices[2],vertices[3]},
-      {vertices[4],vertices[5],vertices[6],vertices[7]},
-      {vertices[0],vertices[4]},
-      {vertices[1],vertices[5]},
-      {vertices[2],vertices[6]},
-      {vertices[3],vertices[7]},
-    };
 
-    double dz = 2.0;
-    double dTheta = 0.0;
-
-    resetGrid();
-    clearScreen();
 
     while(true) {
 
       if (moveZ) {
-        dz+=0.005;
+        dz+=zInc;
       }
-      if (moveTheta) {
-        dTheta+=0.01;
+
+      if (rotXZ) {
+        dXZ += XZInc;
+      }
+
+      if (rotYZ) {
+        dYZ += YZInc;
+      }
+
+      if (rotXY) {
+        dXY += XYInc;
       }
 
       clearScreen();
@@ -97,13 +134,13 @@ public class threeD {
 
       for (int i =0; i<faces.length; i++) {
         for (int j = 0; j< faces[i].length; j++) {
-          drawLine(screen(project(updateZ(rotateXZ(rotateXY(rotateYZ(faces[i][j], dTheta), dTheta),dTheta),dz))), screen(project(updateZ(rotateXZ(rotateXY(rotateYZ(faces[i][(j+1)%faces[i].length], dTheta), dTheta),dTheta),dz))));
+          drawLine(screen(project(updateZ(rotateXZ(rotateXY(rotateYZ(faces[i][j], dYZ), dXY),dXZ),dz))), screen(project(updateZ(rotateXZ(rotateXY(rotateYZ(faces[i][(j+1)%faces[i].length], dYZ), dXY),dXZ),dz))));
         }
       }
 
 
       for (Vec3 v : vertices) {
-        addPoint(screen(project(updateZ(rotateXZ(rotateXY(rotateYZ(v, dTheta),dTheta), dTheta),dz))), vertice);
+        addPoint(screen(project(updateZ(rotateXZ(rotateXY(rotateYZ(v, dYZ), dXY), dXZ),dz))), vertice);
       }
 
 
@@ -188,8 +225,14 @@ public class threeD {
     if (count % 100 == 0) {
       dimensions = getDimensions();
 
-      SCREENX = Math.abs(dimensions[1]/2 );
-      SCREENY = Math.abs(dimensions[0] -2);
+      if (square) {
+        int min = Math.min(Math.abs(dimensions[1]/2), Math.abs(dimensions[0] -2));
+        SCREENX = min;
+        SCREENY = min;
+      } else {
+        SCREENX = Math.abs(dimensions[1]/2 );
+        SCREENY = Math.abs(dimensions[0] -2);
+      }
       grid = null;
       grid = new String[SCREENY][SCREENX];
     }
@@ -309,7 +352,5 @@ public class threeD {
     int columns = Integer.parseInt(parts[1]);
     return new int[] {rows, columns};
   }
-
-
 
 }
